@@ -69,4 +69,4 @@ python3 prod/sync_sheet.py chemin/vers/fichier.xlsx
 - Pas de suite de tests automatisés.
 - Dépendance aux API publiques et aux règles d’autoplay des navigateurs.
 - Les compteurs du catalogue évoluent avec le sheet ; le README ne doit pas les dupliquer partout.
-- 
+  
