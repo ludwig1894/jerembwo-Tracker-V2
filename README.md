@@ -1,72 +1,115 @@
-# jerembwo-Tracker-V2
+# jerembwo Tracker V2
 
-### 1. Présentation
-- jerembwo Tracker V2 : catalogue interactif de **191 morceaux**, **14 ères**, **91 liens d’écoute**.
-- Application statique : HTML/CSS/JS vanilla dans `prod/`, aucune étape de build.
-- Fonctions principales : recherche, filtres, tri, navigation par ère, fiche morceau, favoris/écoutes, mini-lecteur, liens profonds.
+Catalogue interactif et lecteur web pour l’univers musical de **jerembwo** : 14 ères, 192 morceaux, notes, couvertures et liens d’écoute, synchronisés depuis un Google Sheet public.
 
-### 2. Démarrage rapide
-```bash
-./prod/lancer.sh
+Le site est 100 % statique : HTML, CSS et JavaScript sans framework ni étape de build.
+
+## Fonctionnalités
+
+- Catalogue complet classé par ères, avec pochettes, notes, années, types et liens.
+- Recherche instantanée et filtres combinables : type, source, année, disponibilité, producteur, favoris.
+- Filtres rapides par producteur et par collaboration depuis les panneaux « Nouveautés & découvertes ».
+- Fiche morceau latérale avec notes complètes, badges, lien source et actions.
+- Mini-lecteur persistant :
+  - BandLab : résolution du flux audio via l’API publique ;
+  - SoundCloud : lecteur intégré ;
+  - YouTube : aperçu intégré ;
+  - lecture à la suite, précédent/suivant, barre de progression, volume.
+- Anneau de progression et animation autour des boutons play pendant la lecture.
+- Suivi local (favoris, morceaux écoutés, suivi activé) stocké dans le navigateur via `localStorage`.
+- Export de la bibliothèque locale et partage de liens directs vers un morceau ou une ère (`#track-...`, `#era-...`).
+- Interface responsive, thème sombre, accessibilité clavier et respect de `prefers-reduced-motion`.
+
+## Stack technique
+
+- HTML5 / CSS3 / JavaScript vanilla, sans dépendance front ni bundler.
+- Python 3 (bibliothèque standard uniquement) pour la synchronisation du catalogue.
+- Sources externes au runtime : Google Fonts (Poppins), API BandLab, oEmbed SoundCloud, YouTube IFrame API.
+
+## Structure du dépôt
+
+```text
+.
+├── index.html          # Page unique et gabarits SVG
+├── styles.css          # Thème et mise en page responsive
+├── app.js              # Rendu du catalogue, filtres, bibliothèque, lecteur
+├── player-core.js      # Détection et résolution BandLab / SoundCloud / YouTube
+├── catalog.js          # Catalogue généré (chargé par la page)
+├── catalog.json        # Catalogue généré en JSON lisible
+├── sync_sheet.py       # Synchronisation Google Sheet → catalogue + couvertures
+├── lancer.sh           # Serveur local + synchronisation automatique
+├── assets/             # Couvertures d’ères et logo
+├── .gitignore
+└── README.md
 ```
-- Ouvre `http://127.0.0.1:8000/index.html`.
-- Le serveur s’arrête 5 s après la fermeture de l’onglet.
-- Prérequis : Python 3 et un navigateur récent.
 
-Alternative sans script :
+## Lancer en local
+
+Prérequis : Python 3 (pour la synchronisation et le serveur local). Aucun `npm install` n’est nécessaire.
+
 ```bash
-python3 -m http.server 8000 --directory prod
+./lancer.sh
 ```
 
-Point important : ne pas ouvrir `prod/index.html` en `file://`, YouTube renvoie alors une erreur d’intégration (origine absente / erreur 153).
+Le script :
 
-### 3. Structure du dépôt
-- `prod/` : application active, autonome et déployable seule.
-  - `index.html`, `styles.css`, `app.js`
-  - `player-core.js` : logique partagée YouTube / SoundCloud / BandLab
-  - `catalog.json` + `catalog.js` : catalogue généré
-  - `lancer.sh` : serveur local de l’application
-  - `assets/` : logo et couvertures d’ères
+1. synchronise le catalogue depuis le Google Sheet publié ;
+2. démarre un serveur local sur `http://127.0.0.1:8000/index.html` ;
+3. ouvre la page dans le navigateur ;
+4. vérifie au rechargement si le sheet a changé (au maximum toutes les 5 secondes).
 
-### 4. Données et synchronisation
-- Source : onglet `Released` de `jerembwo Tracker.xlsx`.
-- Commande :
+Le serveur s’arrête automatiquement quelques secondes après la fermeture de l’onglet. Les réponses sont envoyées avec `Cache-Control: no-store` pour éviter d’anciens assets en cache.
+
+Pour servir le site sans synchronisation automatique :
+
 ```bash
-python3 prod/sync_sheet.py
-# ou avec un autre classeur :
-python3 prod/sync_sheet.py chemin/vers/fichier.xlsx
+python3 -m http.server 8000
 ```
-- Le script extrait les couvertures dans `prod/assets/`, écrit `prod/catalog.json` et `prod/catalog.js`, puis met à jour les compteurs, la meta description et l’année dans `prod/index.html`.
-- Ne pas modifier les fichiers générés à la main ; relancer la synchronisation.
 
-### 5. Lecture audio
-- **YouTube** : aperçu visible via l’IFrame API, synchronisé avec le mini-lecteur.
-- **SoundCloud** : widget caché via la Widget API ; résolution des liens secrets et des liens supprimés via oEmbed.
-- **BandLab** : lecture arrière-plan via `<audio>` et l’API publique `revision.mixdown.file`.
-- **Autres liens** : ouverture externe.
-- Comportement de secours : source externe si un titre est indisponible ou sans mixdown.
+Puis ouvrir `http://127.0.0.1:8000/index.html`. Un serveur HTTP est nécessaire pour les aperçus YouTube (le protocole `file://` ne fonctionne pas pour les iframes).
 
-### 6. Bibliothèque locale et liens profonds
-- Stockage dans `localStorage` sous la clé `jerembwo-tracker-v2`.
-- Favoris, suivi, morceaux écoutés et historique.
-- Export/import JSON depuis l’interface.
-- Liens profonds : `#era-<slug>` et `#track-<id>`.
+## Mettre à jour le catalogue
 
-### 7. Lecteur autonome
+La source est le Google Sheet publié :
+
+- Page : https://tinyurl.com/jerembwo-tracker
+- CSV : `https://docs.google.com/spreadsheets/d/e/2PACX-1vQAw7m2CvBsN9tnbtutALkov_SDPzDxjLtEhx2IEBe6DbfpruZoFLFIm4CYIvza2wGf5GrKCeYiOOoc/pub?output=csv&gid=199232181&single=true`
+
+Après modification du sheet :
+
 ```bash
-./player/lancer.sh
+python3 sync_sheet.py
 ```
-- Sert la racine et ouvre `player.html`.
-- Permet de tester rapidement un lien YouTube, SoundCloud ou BandLab.
-- `lancer.sh` utilise le port 8000.
 
-### 8. Dépannage
-- SoundCloud indisponible : lien supprimé/privé ou réseau ; le bouton source externe reste disponible.
-- BandLab indisponible : pas de mixdown, API indisponible, ou autoplay bloqué ; recliquer sur Lecture.
-- Vérifications de syntaxe utiles si Node est installé : `node --check prod/app.js` et `node --check prod/player-core.js`.
+Le script :
 
-### 9. Limites
-- Pas de suite de tests automatisés.
-- Dépendance aux API publiques et aux règles d’autoplay des navigateurs.
-- Les compteurs du catalogue évoluent avec le sheet ; le README ne doit pas les dupliquer partout.
-  
+- télécharge le CSV et les couvertures publiées ;
+- génère `catalog.js` et `catalog.json` ;
+- remplace les couvertures dans `assets/` (et conserve les assets locaux si le téléchargement échoue) ;
+- met à jour les paramètres de version `?v=<hash>` de `styles.css`, `app.js`, `player-core.js` et `catalog.js` dans `index.html` ;
+- ne réécrit les fichiers que si leur contenu a changé.
+
+Ensuite, committer et pousser les fichiers modifiés pour mettre GitHub Pages à jour.
+
+## Déploiement sur GitHub Pages
+
+1. Pousser les fichiers ci-dessus sur la branche `main`, `index.html` à la racine.
+2. Dans le dépôt GitHub : **Settings → Pages → Build and deployment**.
+3. Source : **Deploy from a branch**, branche `main`, dossier `/ (root)`.
+4. Attendre la publication : le site est disponible sur `https://<utilisateur>.github.io/<dépôt>/`.
+
+Le site n’a besoin d’aucun serveur applicatif : seule la synchronisation Python reste locale (ou peut être automatisée plus tard par une GitHub Action).
+
+## Données et crédits
+
+- Données et couvertures : Google Sheet public de **jerembwo**.
+- Lectures : BandLab, SoundCloud et YouTube via leurs API / iframes publiques.
+- Police : Poppins via Google Fonts.
+- Code du site : libre de réutilisation (ajouter ici la licence choisie, par exemple MIT).
+
+## Limites connues
+
+- La lecture dépend de services tiers et d’une connexion réseau ; certains morceaux sans lien ou en lost media ne sont pas lisibles.
+- La synchronisation du catalogue nécessite Python en local ; le site déployé sur GitHub Pages sert uniquement les fichiers générés.
+- Favoris, morceaux écoutés et préférences sont stockés uniquement dans le navigateur de chaque visiteur (`localStorage`).
+- Le rendu des lecteurs intégrés peut varier selon les navigateurs et bloqueurs de contenu.

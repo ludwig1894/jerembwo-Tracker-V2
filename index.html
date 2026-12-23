@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Trackeur de jerembwo : 14 Era, 191 Morceaux, Notes et Liens d'écoute issus du catalogue.">
+<meta name="description" content="Trackeur de jerembwo : 14 Era, 192 morceaux, notes et liens d'écoute issus du catalogue.">
 <title>jerembwo Tracker V2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0aff1'/%3E%3Cpath d='M8 13v6M12 9v14M16 12v8M20 7v18M24 13v6' stroke='%2314000f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=25f1b41259">
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Aller au contenu principal</a>
@@ -44,7 +44,7 @@
 <header class="topbar">
   <div class="container topbar-inner">
     <a href="#top" class="brand" aria-label="BWÖ — retour en haut">
-      <span aria-hidden="true"><img width="80" height="80" src="assets/logo-title.png"><use href="#i-wave"/></span>
+      <span aria-hidden="true"><img width="80" height="48" src="assets/logo-title.png"></span>
     </a>
     <div class="topbar-right">
       <button class="icon-btn" type="button" data-search-toggle aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel">
@@ -112,7 +112,7 @@
         <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Catalogue · BWÖ</div>
         <h1 id="hero-title">jerembwo</h1>
         <div class="hero-stats" role="list" aria-label="Statistiques du catalogue">
-          <span class="stat" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span><b data-stat="tracks">191</b> Morceaux</span></span>
+          <span class="stat" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span><b data-stat="tracks">192</b> Morceaux</span></span>
           <span class="stat" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-disc"/></svg><span><b data-stat="eras">14</b> Era</span></span>
           <span class="stat" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg><span><b data-stat="links">91</b> Liens d'écoute</span></span>
         </div>
@@ -190,16 +190,10 @@
         <p class="about-lead"><strong>jerembwo</strong> est un artiste et producteur dont le catalogue s'étend de 2017 à 2026,
         de <strong>The Needlz</strong> à <strong>3%LIA</strong>. Ce tracker rassemble les morceaux sortis, leurs notes,
         leurs types et leurs liens d'écoute, ère par ère.</p>
-        <p>Les données proviennent du sheet <strong>Released</strong> (colonnes ERA, NAME, NOTES, DATE, TYPE et LINK).
-        Chaque ligne reprend le nom, le type, l'année et la note du sheet. Un clic charge le morceau dans le
-        mini-lecteur : aperçu YouTube intégré, lecture en arrière-plan pour BandLab et SoundCloud. Le bouton
-        <strong>i</strong> ou un clic droit ouvre la fiche complète sans quitter la page.</p>
-        <div class="about-meta"><span class="status-dot" aria-hidden="true"></span><span>Catalogue synchronisé depuis le sheet · <span data-stat="tracks">191</span> morceaux · <span data-stat="eras">14</span> Era</span></div>
+        <div class="about-meta"><span class="status-dot" aria-hidden="true"></span><span>Catalogue synchronisé depuis le Google Sheet · <span data-stat="tracks">192</span> morceaux · <span data-stat="eras">14</span> Era</span></div>
         <div class="local-tools" aria-label="Bibliothèque locale">
           <span class="local-summary" id="library-summary">Suivi désactivé · 0 favori · 0 écouté</span>
           <button class="mini-btn" type="button" data-export-library>Exporter</button>
-          <button class="mini-btn" type="button" data-import-library>Importer</button>
-          <input type="file" id="import-library" accept="application/json,.json" hidden>
         </div>
       </div>
     </div>
@@ -215,7 +209,7 @@
           <h2 id="tracklist-title">Tracklist</h2>
           <p>Tous les morceaux, classés par ère</p>
         </div>
-        <span class="count" data-count="tracks" data-default="191 Morceaux">191 Morceaux</span>
+        <span class="count" data-count="tracks" data-default="192 morceaux">192 morceaux</span>
       </div>
 
       <div class="track-controls" aria-label="Options de la tracklist">
@@ -292,10 +286,12 @@
             <span class="guide-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span>
           </summary>
           <div class="guide-body">
-            <p>Du classeur <strong>jerembwo Tracker.xlsx</strong>, onglet <strong>Released</strong>.
-            Le script <code>sync_sheet.py</code> nettoie les notes, écrit <code>catalog.json</code> et
-            <code>catalog.js</code>, puis met à jour les compteurs de <code>index.html</code>.
-            Les couvertures d'ère sont celles intégrées au classeur.</p>
+            <p>Du Google Sheet public <strong>jerembwo Tracker</strong>, onglet <strong>Released</strong>.
+            Le script <code>sync_sheet.py</code> télécharge les données en CSV et les couvertures d'ère depuis la
+            version publiée du sheet, nettoie les notes, écrit <code>catalog.json</code> et <code>catalog.js</code>,
+            puis met à jour les compteurs de <code>index.html</code>. Les couvertures sont enregistrées en résolution
+            originale dans <code>assets/</code> ; les fichiers existants servent de secours si un téléchargement
+            échoue.</p>
           </div>
         </details>
 
@@ -371,7 +367,7 @@
         </div>
         <div class="mp-controls">
           <button class="mp-btn" type="button" data-mp-prev aria-label="Morceau précédent"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
-          <button class="mp-btn mp-play" type="button" data-mp-play aria-label="Lecture"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="mp-btn mp-play" type="button" data-mp-play aria-pressed="false" aria-label="Lecture"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
           <button class="mp-btn" type="button" data-mp-next aria-label="Morceau suivant"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
         </div>
       </div>
@@ -387,7 +383,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="catalog.js"></script>
+<script src="catalog.js?v=20f3b5b41f"></script>
 
 <script>
 // Arrêt automatique du serveur local lancé par prod/lancer.sh.
@@ -398,7 +394,7 @@ if (window.location.protocol !== 'file:' && /^(127\.0\.0\.1|localhost)$/.test(wi
   });
 }
 </script>
-<script src="player-core.js"></script>
-<script src="app.js"></script>
+<script src="player-core.js?v=a663cf5dd1"></script>
+<script src="app.js?v=742ae2b6ee"></script>
 </body>
 </html>
