@@ -17,12 +17,15 @@ Le site est 100 % statique : HTML, CSS et JavaScript sans framework ni étape de
   - lecture à la suite, précédent/suivant, barre de progression, volume.
 - Anneau de progression et animation autour des boutons play pendant la lecture.
 - Suivi local (favoris, morceaux écoutés, suivi activé) stocké dans le navigateur via `localStorage`.
-- Export de la bibliothèque locale et partage de liens directs vers un morceau ou une ère (`#track-...`, `#era-...`).
+- Notifications navigateur lors du suivi de l’artiste : permission demandée au clic sur « Suivre », puis alerte au chargement de la page si le catalogue contient de nouveaux morceaux (notification groupée, clic vers le premier morceau).
+- Interface bilingue français / anglais avec bouton `EN` / `FR` dans la barre supérieure et langue mémorisée localement.
+- Export et import de la bibliothèque locale (JSON validé, confirmation avant remplacement) et partage de liens directs vers un morceau ou une ère (`#track-...`, `#era-...`).
 - Interface responsive, thème sombre, accessibilité clavier et respect de `prefers-reduced-motion`.
 
 ## Stack technique
 
 - HTML5 / CSS3 / JavaScript vanilla, sans dépendance front ni bundler.
+- API Web Notifications du navigateur pour les alertes de nouveaux morceaux.
 - Python 3 (bibliothèque standard uniquement) pour la synchronisation du catalogue.
 - Sources externes au runtime : Google Fonts (Poppins), API BandLab, oEmbed SoundCloud, YouTube IFrame API.
 
@@ -32,7 +35,15 @@ Le site est 100 % statique : HTML, CSS et JavaScript sans framework ni étape de
 .
 ├── index.html          # Page unique et gabarits SVG
 ├── styles.css          # Thème et mise en page responsive
-├── app.js              # Rendu du catalogue, filtres, bibliothèque, lecteur
+├── js/                 # Modules applicatifs
+│   ├── i18n.js         # Interface bilingue français / anglais
+│   ├── catalog.js      # Préparation du catalogue (ères, morceaux, stats)
+│   ├── library.js      # Bibliothèque locale (favoris, écoutes, import/export, suivi et alertes)
+│   ├── interface.js    # Rendu HTML, fiche morceau, toasts
+│   ├── filters.js      # Filtres, tri, focus par ère
+│   ├── navigation.js   # Ancres URL, recherche, menu mobile, topbar
+│   ├── player.js       # Lecteur et file de lecture
+│   └── app.js          # Point d’entrée et initialisation
 ├── player-core.js      # Détection et résolution BandLab / SoundCloud / YouTube
 ├── catalog.js          # Catalogue généré (chargé par la page)
 ├── catalog.json        # Catalogue généré en JSON lisible
@@ -86,7 +97,7 @@ Le script :
 - télécharge le CSV et les couvertures publiées ;
 - génère `catalog.js` et `catalog.json` ;
 - remplace les couvertures dans `assets/` (et conserve les assets locaux si le téléchargement échoue) ;
-- met à jour les paramètres de version `?v=<hash>` de `styles.css`, `app.js`, `player-core.js` et `catalog.js` dans `index.html` ;
+- met à jour les paramètres de version `?v=<hash>` de `styles.css`, `player-core.js`, `catalog.js` et des modules `js/` dans `index.html` ;
 - ne réécrit les fichiers que si leur contenu a changé.
 
 Ensuite, committer et pousser les fichiers modifiés pour mettre GitHub Pages à jour.
@@ -112,4 +123,5 @@ Le site n’a besoin d’aucun serveur applicatif : seule la synchronisation Pyt
 - La lecture dépend de services tiers et d’une connexion réseau ; certains morceaux sans lien ou en lost media ne sont pas lisibles.
 - La synchronisation du catalogue nécessite Python en local ; le site déployé sur GitHub Pages sert uniquement les fichiers générés.
 - Favoris, morceaux écoutés et préférences sont stockés uniquement dans le navigateur de chaque visiteur (`localStorage`).
+- Les notifications navigateur ne fonctionnent que lorsque la page est ouverte ou rechargée (pas de service worker ni de serveur push) ; elles nécessitent l’autorisation du navigateur et un contexte sécurisé (`localhost` ou HTTPS).
 - Le rendu des lecteurs intégrés peut varier selon les navigateurs et bloqueurs de contenu.

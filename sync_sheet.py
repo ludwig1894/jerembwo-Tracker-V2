@@ -16,6 +16,7 @@ import re
 import unicodedata
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 SHEET_ID = (
@@ -39,6 +40,7 @@ TR_RE = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S | re.I)
 TD_RE = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S | re.I)
 IMG_RE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"', re.I)
 TAG_RE = re.compile(r"<[^>]+>")
+ALLOWED_LINK_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "soundcloud.com", "bandlab.com")
 
 # Corrections éditoriales appliquées au sheet sans le modifier à la main.
 ERA_FIXES = {"0%": "0"}
@@ -68,6 +70,66 @@ ERA_SUMMARIES = {
 
 def clean(value):
     return re.sub(r"\s+", " ", value or "").strip()
+
+
+def host_allowed(host):
+    host = (host or "").lower()
+    return any(host == domain or host.endswith("." + domain) for domain in ALLOWED_LINK_HOSTS)
+
+
+def clean_link(raw):
+    link = (raw or "").strip()
+    if not link:
+        return ""
+    try:
+        parsed = urlparse(link)
+    except ValueError:
+        return ""
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or not host_allowed(parsed.hostname):
+        return ""
+    return link
+
+
+def validate_catalog(eras, previous_tracks=0):
+    if not eras:
+        raise ValueError("Catalogue vide")
+    total_tracks = 0
+    seen_eras = set()
+    for era in eras:
+        name = era.get("name")
+        if not name:
+            raise ValueError("Ère sans nom")
+        if name in seen_eras:
+            raise ValueError(f"Ère en double : {name!r}")
+        seen_eras.add(name)
+        tracks = era.get("tracks")
+        if not isinstance(tracks, list) or not tracks:
+            raise ValueError(f"Tracklist vide ou invalide pour l'ère {name!r}")
+        seen_tracks = set()
+        for track in tracks:
+            track_name = track.get("name")
+            if not isinstance(track_name, str) or not track_name.strip():
+                raise ValueError(f"Morceau sans nom dans l'ère {name!r}")
+            key = re.sub(r"\s+", " ", track_name).strip().casefold()
+            if key in seen_tracks:
+                raise ValueError(f"Morceau en double dans l'ère {name!r} : {track_name!r}")
+            seen_tracks.add(key)
+            if not isinstance(track.get("link"), str):
+                raise ValueError(f"Lien invalide pour {track_name!r}")
+            if not isinstance(track.get("year"), str) or not isinstance(track.get("type"), str):
+                raise ValueError(f"Champs invalides pour {track_name!r}")
+        total_tracks += len(tracks)
+    if total_tracks == 0:
+        raise ValueError("Aucun morceau trouvé")
+    if previous_tracks and total_tracks < previous_tracks * 0.7:
+        raise ValueError(f"Baisse brutale du nombre de morceaux : {previous_tracks} → {total_tracks}")
+    return total_tracks
+
+
+def write_atomic(path, text):
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    tmp.replace(path)
 
 
 def year_of(raw, notes):
@@ -178,15 +240,31 @@ def main():
             continue
         year = year_of(cells.get("D", ""), cells.get("C", ""))
         notes = normalize_notes(cells.get("C", ""), year)
+        raw_link = cells.get("F", "")
+        link = clean_link(raw_link)
+        if raw_link and not link:
+            print(f"avertissement : lien ignoré pour {name!r} ({raw_link})")
         current["tracks"].append(
             {
                 "name": name,
                 "notes": notes,
                 "year": year,
                 "type": cells.get("E", ""),
-                "link": cells.get("F", ""),
+                "link": link,
             }
         )
+
+    previous_catalog = CATALOG.read_text(encoding="utf-8") if CATALOG.exists() else ""
+    previous_tracks = 0
+    if previous_catalog:
+        try:
+            previous_tracks = sum(len(e.get("tracks", [])) for e in json.loads(previous_catalog).get("eras", []))
+        except (ValueError, AttributeError):
+            previous_tracks = 0
+    try:
+        validate_catalog(eras, previous_tracks)
+    except ValueError as exc:
+        raise SystemExit(f"Catalogue rejeté, catalogue local conservé ({exc})")
 
     try:
         images = fetch_era_images()
@@ -195,7 +273,6 @@ def main():
         images = {}
 
     ASSETS.mkdir(exist_ok=True)
-    previous_catalog = CATALOG.read_text(encoding="utf-8") if CATALOG.exists() else ""
     images_changed = 0
     used_slugs = set()
     for index, era in enumerate(eras, 1):
@@ -236,17 +313,21 @@ def main():
     catalog_text = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     data_changed = catalog_text != previous_catalog
     if data_changed:
-        CATALOG.write_text(catalog_text, encoding="utf-8", newline="\n")
+        write_atomic(CATALOG, catalog_text)
     payload = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     catalog_js_text = f"window.JEREMBWO_CATALOG = {payload};\n"
     js_changed = not CATALOG_JS.exists() or CATALOG_JS.read_text(encoding="utf-8") != catalog_js_text
     if js_changed:
-        CATALOG_JS.write_text(catalog_js_text, encoding="utf-8", newline="\n")
+        write_atomic(CATALOG_JS, catalog_js_text)
     html = INDEX.read_text(encoding="utf-8")
     old_html = html
     # Paramètre de version sur les assets locaux pour forcer le navigateur à
-    # recharger catalog.js / app.js / styles.css quand leur contenu change.
-    for asset in ("styles.css", "player-core.js", "app.js", "catalog.js"):
+    # recharger catalog.js / les modules js/ / styles.css quand leur contenu change.
+    for asset in (
+        "styles.css", "player-core.js", "js/i18n.js", "js/catalog.js", "js/library.js",
+        "js/interface.js", "js/filters.js", "js/navigation.js", "js/player.js",
+        "js/app.js", "catalog.js",
+    ):
         path = HERE / asset
         if not path.exists():
             continue
@@ -292,7 +373,7 @@ def main():
     html = re.sub(r'(<span data-year>)\d{4}(</span>)', lambda m: m.group(1) + str(year_now) + m.group(2), html)
     html_changed = html != old_html
     if html_changed:
-        INDEX.write_text(html, encoding="utf-8", newline="\n")
+        write_atomic(INDEX, html)
 
     if data_changed or images_changed:
         details = []

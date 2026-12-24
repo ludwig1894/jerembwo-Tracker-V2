@@ -203,6 +203,7 @@ img, svg { display: block; }
 .icon-btn:hover { background: var(--surface-chip); border-color: var(--line-2); color: var(--text-primary); }
 .icon-btn:active { transform: scale(0.95); }
 .icon-btn .icon { width: 18px; height: 18px; }
+.lang-toggle { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .menu-toggle { display: grid; }
 
 .mobile-nav,

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=25f1b41259">
+<link rel="stylesheet" href="styles.css?v=42a6d7bb98">
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Aller au contenu principal</a>
@@ -47,6 +47,7 @@
       <span aria-hidden="true"><img width="80" height="48" src="assets/logo-title.png"></span>
     </a>
     <div class="topbar-right">
+      <button class="icon-btn lang-toggle" type="button" data-lang-toggle aria-label="Passer en anglais" title="Passer en anglais">EN</button>
       <button class="icon-btn" type="button" data-search-toggle aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       </button>
@@ -194,6 +195,8 @@
         <div class="local-tools" aria-label="Bibliothèque locale">
           <span class="local-summary" id="library-summary">Suivi désactivé · 0 favori · 0 écouté</span>
           <button class="mini-btn" type="button" data-export-library>Exporter</button>
+          <button class="mini-btn" type="button" data-import-library>Importer</button>
+          <input type="file" accept=".json,application/json" data-import-library-input hidden>
         </div>
       </div>
     </div>
@@ -395,6 +398,13 @@ if (window.location.protocol !== 'file:' && /^(127\.0\.0\.1|localhost)$/.test(wi
 }
 </script>
 <script src="player-core.js?v=a663cf5dd1"></script>
-<script src="app.js?v=742ae2b6ee"></script>
+<script src="js/i18n.js?v=35c9de6536"></script>
+<script src="js/catalog.js?v=13502c6d59"></script>
+<script src="js/library.js?v=16f0146edc"></script>
+<script src="js/interface.js?v=207509b3cb"></script>
+<script src="js/filters.js?v=8e4ee42afc"></script>
+<script src="js/navigation.js?v=75ebf6d17a"></script>
+<script src="js/player.js?v=c283851c33"></script>
+<script src="js/app.js?v=781f537892"></script>
 </body>
 </html>
